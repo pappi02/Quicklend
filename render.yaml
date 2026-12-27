@@ -2,16 +2,18 @@ services:
   - type: web
     name: quicklend
     runtime: python3
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
     startCommand: gunicorn quicklend.wsgi:application
     envVars:
       - key: SECRET_KEY
-        value: django-insecure-REMOVED
-      - key: DEBUG
-        value: False
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
       - key: ALLOWED_HOSTS
         value: quicklend.onrender.com
-      - key: DATABASE_URL
-        value: postgresql://quicklend_db_user:REMOVED@db:5432/quicklend_db
       - key: CSRF_TRUSTED_ORIGINS
         value: https://quicklend.onrender.com
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false

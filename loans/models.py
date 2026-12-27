@@ -1,6 +1,8 @@
+from decimal import Decimal
+
 from django.db import models
 from django.db.models import Sum
-from datetime import date
+from django.utils import timezone
 
 
 # Borrowers Table
@@ -33,8 +35,8 @@ class Loan(models.Model):
     end_date = models.DateField()
     STATUS_CHOICES = [
         ('active', 'Active'),
-        ('past_due', 'Past Due'),
-        ('paid_off', 'Paid Off'),
+        ('past_due', 'Overdue'),
+        ('paid_off', 'Paid off'),
     ]
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='active')
     receipt_serial = models.CharField(max_length=20, blank=True, null=True, unique=True)
@@ -51,6 +53,19 @@ class Loan(models.Model):
         """Calculate the total interest for the loan using the flat-rate method."""
         return (self.amount * self.interest_rate) / 100
 
+    @property
+    def paid(self):
+        # Sums in Python so prefetched payments are reused in lists
+        return sum((payment.amount for payment in self.payments.all()), Decimal(0))
+
+    @property
+    def balance(self):
+        return self.total_amount - self.paid
+
+    @property
+    def percent_paid(self):
+        return min(100, int(self.paid * 100 / self.total_amount)) if self.total_amount else 0
+
     def calculate_remaining_balance(self):
         if self.pk is None:
             # For new loans, no payments exist yet
@@ -61,7 +76,7 @@ class Loan(models.Model):
     def update_status(self):
         if self.calculate_remaining_balance() <= 0:
             self.status = 'paid_off'
-        elif self.end_date < date.today():
+        elif self.end_date < timezone.localdate():
             self.status = 'past_due'
         else:
             self.status = 'active'
@@ -111,8 +126,9 @@ class Payment(models.Model):
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateField()
     PAYMENT_TYPE_CHOICES = [
-        ('bank_transfer', 'Bank Transfer'),
-        ('mobile_payment', 'Mobile Payment'),
+        ('bank_transfer', 'Bank transfer'),
+        ('mobile_payment', 'M-Pesa or mobile money'),
+        ('cash', 'Cash'),
     ]
     payment_type = models.CharField(max_length=20, choices=PAYMENT_TYPE_CHOICES)
     is_late = models.BooleanField(default=False)

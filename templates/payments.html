@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% load money %}
+{% block title %}Payments{% endblock %}{% block heading %}Payments{% endblock %}
+{% block intro %}<p>{{ total|ksh }} received in total. Showing the latest 200.</p>{% endblock %}
+{% block content %}
+<div class="table"><table class="stack">
+  <thead><tr><th>Borrower</th><th>Date</th><th>Paid by</th><th>Amount</th></tr></thead>
+  <tbody>{% for payment in payments %}<tr>
+    <td><a href="{% url 'loan_detail' payment.loan_id %}">{{ payment.loan.borrower.name }}</a><small>LN-{{ payment.loan_id }}</small></td>
+    <td data-l="Date">{{ payment.date|date:"j M Y" }}{% if payment.is_late %} <span class="pill past_due">Late</span>{% endif %}</td>
+    <td data-l="Paid by">{{ payment.get_payment_type_display }}</td><td data-l="Amount">{{ payment.amount|ksh }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="empty">No payments yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

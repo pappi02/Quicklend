@@ -10,12 +10,19 @@ import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Initialize environment variables
-env = environ.Env(
-    DJANGO_DEBUG=(bool, False),
-)
+env = environ.Env()
 
 # Read the .env file
 environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
+
+# Core settings, all read from the environment (see README)
+DEBUG = env.bool('DEBUG', default=False)
+SECRET_KEY = env('SECRET_KEY', default='local-development-only' if DEBUG else environ.Env.NOTSET)
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
+
+# Shown in the app, on agreements and in emails
+LENDER_NAME = env('LENDER_NAME', default='QuickLend')
+SUPPORT_CONTACT = env('SUPPORT_CONTACT', default='')
 
 # Application definition
 INSTALLED_APPS = [
@@ -25,6 +32,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     'loans',  # Your app where static files are located
     'two_factor',
     'django_otp',
@@ -57,6 +65,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'loans.context_processors.lender',
             ],
         },
     },
@@ -92,7 +101,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Internationalization
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Nairobi'
 USE_I18N = True
 USE_TZ = True
 
@@ -100,7 +109,13 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {
+        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage' if DEBUG
+        else 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 # Media files
 MEDIA_URL = '/media/'
@@ -110,30 +125,28 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 OTP_STATIC = True
 
 # Authentication settings
+LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = '/dashboard/'  # Redirect after login
 LOGOUT_REDIRECT_URL = 'login'       # Redirect after logout
 
 # Session settings: expire sessions when the browser closes.
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
-# Email configuration - use environment variables
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Email: without credentials, messages are printed to the console instead of sent.
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+EMAIL_BACKEND = 'django.core.mail.backends.%s.EmailBackend' % ('smtp' if EMAIL_HOST_USER else 'console')
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = env('EMAIL_HOST_USER')  # Email user from .env
-EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')  # Email password from .env
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or 'noreply@localhost'
 
 # Optional: Uncomment and configure the following if you use Twilio.
 # TWILIO_ACCOUNT_SID = env('TWILIO_ACCOUNT_SID', default='')
 # TWILIO_AUTH_TOKEN = env('TWILIO_AUTH_TOKEN', default='')
 
-# Production Settings for Render
-SECURE_SSL_REDIRECT = True
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-CSRF_TRUSTED_ORIGINS = [
-    "https://quicklend.onrender.com",
-]
-
-# You may also add additional logging or error reporting settings.
+# HTTPS is enforced everywhere except local development.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])

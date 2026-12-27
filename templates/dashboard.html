@@ -1,26 +1,11 @@
-{% extends 'base.html' %}
-
-{% block title %}Dashboard{% endblock %}
-
+{% extends 'base.html' %}{% load money %}
+{% block title %}Dashboard{% endblock %}{% block heading %}Loans overview{% endblock %}
 {% block content %}
-    <h1>Dashboard</h1>
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
-
-
-    <!-- Stats Section -->
-    <div class="stats">
-        <div>Total Loans: {{ total_loans }}</div>
-        <div>Total Loan Amount: {{ total_loan_amount }}</div>
-        <div>Total Interest Earned: {{ total_interest_earned }}</div>
-        <div>Overdue Loans: {{ overdue_loans_count }}</div>
-        <div>Paid-Off Loans: {{ paid_off_loans_count }}</div>
-        <div>Active Loans: {{ active_loans_count }}</div>
-    </div>
-
-    <!-- Placeholder for charts and tables -->
-    <div id="charts">
-        <!-- Future integration of charts like Chart.js can go here -->
-    </div>
-
+<dl class="stats">
+  <div><dt>Money lent</dt><dd>{{ lent|ksh }}<small>across {{ total }} loan{{ total|pluralize }}</small></dd></div>
+  <div><dt>Paid back</dt><dd class="good">{{ paid|ksh }}<small>{{ counts.paid_off }} loan{{ counts.paid_off|pluralize }} cleared</small></dd></div>
+  <div><dt>Still owed</dt><dd>{{ outstanding|ksh }}<small>{{ counts.active }} active, {{ due_soon }} due in 7 days</small></dd></div>
+  <div><dt>Overdue</dt><dd class="{% if counts.past_due %}bad{% endif %}">{{ counts.past_due }}<small>loan{{ counts.past_due|pluralize }} past the due date</small></dd></div>
+</dl>
+{% include '_loans_table.html' with caption='Due next' empty='Nothing is owed right now.' %}
 {% endblock %}

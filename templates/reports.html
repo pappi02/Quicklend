@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% load money %}
+{% block title %}Reports{% endblock %}{% block heading %}Reports{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'export_loans' %}">Download all loans (CSV)</a>{% endblock %}
+{% block content %}
+<div class="table"><table class="stack">
+  <caption>By month</caption>
+  <thead><tr><th>Month</th><th class="num">New loans</th><th class="num">Lent</th><th class="num">Paid back</th></tr></thead>
+  <tbody>{% for row in months %}<tr><td><b>{{ row.month|date:"F Y" }}</b></td><td class="num" data-l="New loans">{{ row.loans }}</td><td class="num" data-l="Lent">{{ row.lent|ksh }}</td><td class="num" data-l="Paid back">{{ row.paid|ksh }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="empty">Nothing to report yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if overdue %}<p class="msg error">{{ overdue_total|ksh }} is overdue.</p>{% endif %}
+{% include '_loans_table.html' with loans=overdue caption='Overdue loans' empty='No overdue loans.' %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'page.html' %}{% load money %}
+{% block title %}Check an agreement{% endblock %}
+{% block body %}<main class="solo"><div class="card">
+{% if valid %}<span class="pill paid_off">Genuine</span><h1>This agreement is genuine</h1>
+<p>Compare these details with the paper you are holding.</p>
+<dl class="facts"><div><dt>Agreement</dt><dd>LN-{{ loan.id }}</dd></div><div><dt>Serial</dt><dd>{{ serial }}</dd></div><div><dt>Borrower</dt><dd>{{ loan.borrower.name }}</dd></div><div><dt>Loan</dt><dd>{{ loan.amount|ksh }}</dd></div><div><dt>Start date</dt><dd>{{ loan.start_date|date:"j M Y" }}</dd></div><div><dt>Due date</dt><dd>{{ loan.end_date|date:"j M Y" }}</dd></div></dl>
+{% else %}<span class="pill past_due">Not verified</span><h1>We could not verify this agreement</h1><p>Scan the QR code again. If it still fails, contact {{ LENDER_NAME }} before relying on the document.</p>{% endif %}
+</div></main>{% endblock %}

@@ -1,20 +1,11 @@
-
-{% load static %}
-    <link rel="stylesheet" href="{% static 'css/payment_confirmation.css' %}">
-
-
-
+{% extends 'base.html' %}{% load money %}
+{% block title %}Payment saved{% endblock %}{% block heading %}Payment saved{% endblock %}
+{% block intro %}<p>LN-{{ loan.id }} for {{ loan.borrower.name }}</p>{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'loan_detail' loan.id %}">Back to loan</a>{% endblock %}
 {% block content %}
-<div class="payment-confirmation-container">
-    <h1>Payment Confirmation</h1>
-
-    <p>You have successfully made a payment for loan ID: {{ loan.id }}. The payment amount is KES {{ payment.amount }}.</p>
-
-    <p><strong>Remaining Balance:</strong> KES {{ remaining_balance }}</p>
-
-    <p>Thank you for your payment! Your loan status is now: {{ loan.status }}</p>
-
-    <a href="{% url 'loan_detail' loan.id %}" class="btn-back">Back to Loan Details</a>
-</div>
+<dl class="stats">
+  <div><dt>Received</dt><dd class="good">{{ payment.amount|ksh }}</dd></div>
+  <div><dt>Balance</dt><dd>{{ loan.balance|ksh }}</dd></div>
+  <div><dt>Status</dt><dd>{{ loan.get_status_display }}</dd></div>
+</dl>
 {% endblock %}
-

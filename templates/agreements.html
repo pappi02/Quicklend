@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% load money %}
+{% block title %}Agreements{% endblock %}{% block heading %}Agreements{% endblock %}
+{% block intro %}<p>Each agreement has a QR code that anyone can scan to check it is genuine.</p>{% endblock %}
+{% block content %}
+<div class="table"><table class="stack">
+  <thead><tr><th>Borrower</th><th>Serial</th><th>Loan</th><th>Date</th><th>File</th></tr></thead>
+  <tbody>{% for loan in loans %}<tr>
+    <td><a href="{% url 'loan_detail' loan.id %}">{{ loan.borrower.name }}</a><small>LN-{{ loan.id }}</small></td>
+    <td data-l="Serial">{{ loan.receipt_serial }}</td><td data-l="Loan">{{ loan.amount|ksh }}</td><td data-l="Date">{{ loan.start_date|date:"j M Y" }}</td>
+    <td data-l="File">{% if loan.has_file %}<a href="{% url 'agreement' loan.id %}">Download</a>{% else %}Not on this server{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="empty">Agreements appear here when you create a loan.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}
