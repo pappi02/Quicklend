@@ -1,10 +1,14 @@
-import random, string, io, hashlib, os
+import hashlib
+import io
+import secrets
+import string
+
 from reportlab.lib.utils import ImageReader
 import qrcode
 
 def generate_serial(prefix="QL"):
-    digits = ''.join(random.choices(string.digits, k=6))
-    letters = ''.join(random.choices(string.ascii_uppercase, k=3))
+    digits = ''.join(secrets.choice(string.digits) for _ in range(6))
+    letters = ''.join(secrets.choice(string.ascii_uppercase) for _ in range(3))
     return f"{prefix}{digits}{letters}"  # total 11 chars
 
 def sha256_of_file(path):

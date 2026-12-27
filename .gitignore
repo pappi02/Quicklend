@@ -5,8 +5,9 @@
 __pycache__/
 *.pyc
 
-# Ignore Django migrations
-migrations/
+# Built or uploaded files (borrower IDs and agreements are private)
+staticfiles/
+media/
 
 # Ignore database files (if any)
 *.sqlite3

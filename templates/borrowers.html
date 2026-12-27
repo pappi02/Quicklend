@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% load money %}
+{% block title %}Borrowers{% endblock %}{% block heading %}Borrowers{% endblock %}
+{% block content %}
+<form class="filters" role="search"><input type="search" name="search" value="{{ query }}" placeholder="Name, phone or ID number" aria-label="Search borrowers"><button class="btn">Search</button></form>
+<div class="table"><table class="stack">
+  <thead><tr><th>Name</th><th>Phone</th><th>Loans</th><th>Open</th><th>Total borrowed</th></tr></thead>
+  <tbody>{% for person in borrowers %}<tr>
+    <td><a href="{% url 'loan_list' %}?search={{ person.name|urlencode }}">{{ person.name }}</a><small>{{ person.get_business_type_display }}</small></td>
+    <td data-l="Phone"><a href="tel:{{ person.phone }}">{{ person.phone }}</a></td>
+    <td data-l="Loans">{{ person.loan_count }}</td><td data-l="Open">{{ person.open_loans }}</td>
+    <td data-l="Total borrowed">{{ person.borrowed|ksh }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="empty">No borrowers found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

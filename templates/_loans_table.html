@@ -1,0 +1,18 @@
+{% load money %}
+<div class="table"><table class="stack">
+  {% if caption %}<caption>{{ caption }}</caption>{% endif %}
+  <thead><tr><th>Borrower</th><th>Loan</th><th>Repaid</th><th>Balance</th><th>Due date</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for loan in loans %}
+    <tr>
+      <td><a href="{% url 'loan_detail' loan.id %}">{{ loan.borrower.name }}</a><small>LN-{{ loan.id }}</small></td>
+      <td data-l="Loan">{{ loan.amount|ksh }}</td>
+      <td data-l="Repaid"><progress max="100" value="{{ loan.percent_paid }}" aria-label="Repaid"></progress> {{ loan.percent_paid }}%</td>
+      <td data-l="Balance">{{ loan.balance|ksh }}</td>
+      <td data-l="Due date">{{ loan.end_date|date:"j M Y" }}</td>
+      <td data-l="Status"><span class="pill {{ loan.status }}">{{ loan.get_status_display }}</span></td>
+    </tr>
+  {% empty %}<tr><td colspan="6" class="empty">{{ empty|default:"No loans yet." }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
